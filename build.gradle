@@ -1,0 +1,31 @@
+// Android uses Groovy buildscripts alongside Kotlin DSL backend (:backend).
+
+buildscript {
+    ext {
+        buildToolsVersion = findProperty("android.buildToolsVersion") ?: "34.0.0"
+        minSdkVersion = Integer.parseInt(findProperty("android.minSdkVersion") ?: "24")
+        compileSdkVersion = Integer.parseInt(findProperty("android.compileSdkVersion") ?: "34")
+        targetSdkVersion = Integer.parseInt(findProperty("android.targetSdkVersion") ?: "34")
+        ndkVersion = "25.1.8937393"
+    }
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle:8.7.3")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+    }
+}
+
+apply plugin: "com.facebook.react.rootproject"
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+        maven { url uri("${rootDir}/node_modules/react-native/android") }
+        maven { url uri("${rootDir}/node_modules/jsc-android/dist") }
+        maven { url "https://www.jitpack.io" }
+    }
+}

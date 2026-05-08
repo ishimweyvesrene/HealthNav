@@ -1,0 +1,73 @@
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+    dependencies {
+        classpath("com.android.tools.build:gradle:8.7.3")
+        classpath("com.facebook.react:react-native-gradle-plugin")
+    }
+}
+
+apply plugin: "com.android.application"
+apply plugin: "com.facebook.react"
+
+/**
+ * JS sources live in /mobile; Android Studio project lives at repo root.
+ */
+/** Monorepo root (HealthNav), not :app's folder. */
+def workspaceRoot = rootProject.projectDir
+/** Expo / RN JavaScript sources (metro + app.json). */
+def jsRoot = new File(workspaceRoot, "mobile").absolutePath
+
+react {
+    entryFile = file("${jsRoot}/index.js")
+    reactNativeDir = file("${workspaceRoot}/node_modules/react-native")
+    hermesCommand =
+            "${workspaceRoot}/node_modules/react-native/sdks/hermesc/%OS-BIN%/hermesc"
+    codegenDir = file("${workspaceRoot}/node_modules/@react-native/codegen")
+    cliFile = file("${workspaceRoot}/node_modules/@expo/cli/build/bin/cli")
+    bundleCommand = "export:embed"
+}
+
+def enableProguardInReleaseBuilds = false
+
+android {
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    namespace "com.example.healthnav"
+    defaultConfig {
+        applicationId "com.example.healthnav"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0"
+    }
+    buildTypes {
+        release {
+            minifyEnabled enableProguardInReleaseBuilds
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+        }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    packaging {
+        jniLibs {
+            useLegacyPackaging false
+        }
+    }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
+    implementation("com.facebook.react:hermes-android")
+
+    implementation("androidx.appcompat:appcompat:1.7.0")
+}
+
+apply from: file("${rootProject.projectDir}/node_modules/@react-native-community/cli-platform-android/native_modules.gradle")
+applyNativeModulesAppBuildGradle(project)
